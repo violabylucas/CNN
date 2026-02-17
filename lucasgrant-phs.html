@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Subject File</title>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; padding: 0; background: #0b0b0b; }
+    body {
+      color: #e6e6e6;
+      font: 13px/1.35 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    .wrap { padding: 18px; max-width: windowWidth; }
+    .muted { color: #a8a8a8; }
+    .muted-2 { color: #a8a8a852; padding-top: 200px; }
+    pre {
+      margin: 0;
+      white-space: pre-wrap; /* preserve newlines while allowing wrap [web:40] */
+      word-wrap: break-word;
+    }
+    hr { border: 0; border-top: 1px solid #222; margin: 18px 0; }
+
+    /* photo block becomes a real <img> */
+    img.photo {
+      width: 160px;
+      height: 160px;
+      border: 1px solid #222;
+      margin: 10px 0 6px;
+      object-fit: cover;
+      display: block;
+      background: #111;
+    }
+
+    #identity {
+        padding-bottom: 200px;
+    }
+
+    .phs {
+        font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 100px;
+        text-align: center;
+        color: #e6e6e62f;
+    }
+
+    .phslong {
+        font-family:monospace;
+        font-size: 14px;
+        text-align: center;
+        letter-spacing: 2.5px;
+        color: #e6e6e686;
+    }
+
+    .red { color: #ff3b3b; }
+
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="muted">PALANTIR HEALTH SERVICE / SUBJECT FILE / AUTH=GRANTED</div>
+    <div class="muted">Streaming personal health telemetry…</div>
+    <hr>
+
+    <pre id="log"></pre>
+
+    <hr>
+
+    <div id="final">
+
+      <!-- OPTION 1 (recommended): put your image next to this HTML and name it "photo.jpg" -->
+      <img class="photo" id="subjectPhoto" src="WhatsApp Image 2026-02-16 at 01.23.52.jpeg" alt="Subject photo" />
+
+      <pre id="identity"></pre>
+      <div class="phs">P H S</div>
+      <div class="phslong">PALANTIR HEALTH SERVICE</div>
+    <div class="muted-2">— END OF FILE —</div>
+    </div>
+  </div>
+
+  <script>
+    const LINES = 2000;              // increase if you want it *really* long
+    const AUTOSCROLL_SECONDS = 8;   // pacing
+    const INCLUDE_AI_FLAGS = true;
+
+    function pad(n, w = 2) { return String(n).padStart(w, "0"); }
+    function isoDay(d) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+    function randomFrom(arr) { return arr[(Math.random() * arr.length) | 0]; }
+
+function makeLine(i, date) {
+  const hh = pad((i * 7) % 24), mm = pad((i * 13) % 60), ss = pad((i * 17) % 60);
+
+  // Core health-ish telemetry (still present)
+  const steps = 4000 + ((Math.random() * 16000) | 0);
+  const hr = 55 + ((Math.random() * 55) | 0);
+  const sleep = (4.8 + Math.random() * 4.2).toFixed(1);
+  const w = (68 + Math.random() * 12).toFixed(1);
+  const sys = 105 + ((Math.random() * 35) | 0);
+  const dia = 65 + ((Math.random() * 25) | 0);
+
+  // “Joined datasets” vocab
+  const sources = [
+    "WEARABLE", "EHR", "PHARMACY", "LAB", "CLAIMS",
+    "GEOLOCATION_BROKER", "RTB_ADTECH", "TELCO_META", "SOCIAL_GRAPH",
+    "PAYROLL", "CREDIT_FILE", "LOYALTY_CARD", "SMART_HOME", "ACCESS_BADGE"
+  ];
+
+  const eventTypes = [
+    "VITALS", "MOBILITY", "SLEEP", "NUTRITION", "PURCHASE",
+    "VISIT_GEOFENCE", "COMM_META", "CONTENT_SCORE",
+    "RISK_INFERENCE", "BENEFIT_DECISION", "PRICING_ACTION",
+    "COMPLIANCE_CHECK", "FERTILITY_MODEL", "EMPLOYER_REPORT"
+  ];
+
+  const clinicPlaces = [
+    "DIALYSIS_CENTER", "FERTILITY_CLINIC", "MENTAL_HEALTH_SERVICE",
+    "URGENT_CARE", "PHARMACY", "ADDICTION_TREATMENT", "OBGYN"
+  ];
+
+  const purchases = [
+    "OTC_SLEEP_AID", "NICOTINE_REPLACEMENT", "PREG_TEST",
+    "VITAMINS_PRENATAL", "ALCOHOL", "FAST_FOOD", "GYM_MEMBERSHIP_RENEWAL",
+    "THERAPY_APP_SUBSCRIPTION", "COLD_MEDICINE", "PLUS_SIZE_CLOTHING"
+  ];
+
+  const comms = [
+    "CALL_DURATION", "MSG_COUNT", "APP_SESSION",
+    "SEARCH_QUERY_HEALTH", "AD_CLICK_HEALTH", "SUPPORT_CHAT"
+  ];
+
+  const decisions = [
+    "PRIOR_AUTH_REQUIRED", "BENEFIT_LIMIT_APPLIED", "COPAY_ADJUSTED",
+    "APPOINTMENT_DELAYED", "CARE_PATH_REROUTED", "ACCOUNT_UNDER_REVIEW"
+  ];
+
+  const compliance = [
+    "WEARABLE_ON_WRIST=true", "GPS_ENABLED=true", "DATA_SHARING=OPT_IN",
+    "MED_ADHERENCE=UNKNOWN", "SURVEY_COMPLETED=false", "LOCATION_CONSENT=true"
+  ];
+
+  // choose an event “shape”
+  const event = randomFrom(eventTypes);
+  const src = randomFrom(sources);
+
+  let payload = "";
+
+  if (event === "VITALS") {
+    payload = `steps=${String(steps).padStart(5)} hr=${String(hr).padStart(3)} sleep_h=${sleep} weight_kg=${w} bp=${sys}/${dia}`;
+  } else if (event === "MOBILITY") {
+    const km = (0.4 + Math.random() * 12).toFixed(1);
+    const dwell = (3 + Math.random() * 55).toFixed(0);
+    payload = `distance_km=${km} dwell_min=${dwell} gait_score=${(0.2 + Math.random() * 0.8).toFixed(2)}`;
+  } else if (event === "VISIT_GEOFENCE") {
+    // Location can reveal sensitive health visits (that’s the point of the narrative) [web:101]
+    payload = `geofence=${randomFrom(clinicPlaces)} match=TRUE confidence=${(0.60 + Math.random() * 0.39).toFixed(2)}`;
+  } else if (event === "PURCHASE") {
+    // Purchases used for inference/profiling in broker ecosystems [web:101][web:100]
+    payload = `merchant_tag=${randomFrom(purchases)} amount_gbp=${(2 + Math.random() * 85).toFixed(2)}`;
+  } else if (event === "COMM_META") {
+    payload = `type=${randomFrom(comms)} value=${(1 + (Math.random() * 120) | 0)} retention_class=STANDARD`;
+  } else if (event === "CONTENT_SCORE") {
+    payload = `feed_risk=${(Math.random()).toFixed(2)} stress_likelihood=${(Math.random()).toFixed(2)} persuasion_band=${randomFrom(["A","B","C","D"])}`;
+  } else if (event === "RISK_INFERENCE") {
+    // Explicit “inference” line to underline the theme [web:100][web:101]
+    payload = `inferred_trait=${randomFrom(["ANXIETY_LIKELIHOOD","DEPRESSION_LIKELIHOOD","SMOKING_STATUS","PREGNANCY_STATUS","SUBSTANCE_RISK"])} score=${(0.05 + Math.random() * 0.94).toFixed(2)}`;
+  } else if (event === "FERTILITY_MODEL") {
+    payload = `fertility_index=${(0.05 + Math.random() * 0.94).toFixed(2)} ovulation_window=${randomFrom(["UNKNOWN","ESTIMATED","CONFIRMED"])} model_version=FRT-9.3`;
+  } else if (event === "BENEFIT_DECISION") {
+    payload = `decision=${randomFrom(decisions)} reason_code=${randomFrom(["LINKAGE_017","RISK_204","COST_881","POLICY_010","MODEL_332"])}`;
+  } else if (event === "PRICING_ACTION") {
+    payload = `premium_multiplier=${(0.9 + Math.random() * 0.6).toFixed(2)} risk_tier=${randomFrom(["T1","T2","T3","T4","T5"])}`;
+  } else if (event === "COMPLIANCE_CHECK") {
+    payload = `policy=${randomFrom(compliance)} audit=${randomFrom(["PASS","WARN","FAIL"])}`;
+  } else if (event === "EMPLOYER_REPORT") {
+    payload = `employer_visibility=${randomFrom(["MINIMAL","STANDARD","ENHANCED"])} absence_risk=${(Math.random()).toFixed(2)}`;
+  } else {
+    payload = `steps=${String(steps).padStart(5)} hr=${String(hr).padStart(3)} sleep_h=${sleep} weight_kg=${w} bp=${sys}/${dia}`;
+  }
+
+  // occasional flags (keep yours, but broaden)
+  let tail = "";
+  if (INCLUDE_AI_FLAGS && Math.random() < 0.07) {
+    tail = ` | FLAG=${randomFrom([
+      "MODEL_RISK_UP",
+      "REPRO_CLEARANCE_REVIEW",
+      "BEHAVIORAL_NONCOMPLIANCE",
+      "DATA_GAP_INFERRED",
+      "GENETIC_MARKER_CORRELATED",
+      "GEOFENCE_SENSITIVE_VISIT",
+      "BROKER_PROFILE_REFRESH",
+      "RTB_SEGMENT_MATCH"
+    ])}`;
+  }
+
+  return `${isoDay(date)}T${hh}:${mm}:${ss}Z  SRC=${src} EVT=${event}  ${payload}${tail}`;
+}
+
+
+    // 1) Populate content first
+    const logEl = document.getElementById("log");
+    const start = new Date(2026, 1, 16);
+
+    const lines = [];
+    for (let i = 0; i < LINES; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() - Math.floor(i / 6));
+      lines.push(makeLine(i, d));
+    }
+    logEl.textContent = lines.join("\n");
+
+document.getElementById("identity").innerHTML =
+`name: LUCAS GRANT
+subject_id: HC-2026-04791
+fertility_status: <span class="red">LOW</span>
+reproductive_clearance: <span class="red">DENIED</span>
+data_ownership: <span class="phslong">PALANTIR HEALTH SERVICE</span>
+profile_last_compiled: 2056-02-16 : 16:00`;
+
+
+    // OPTIONAL: file picker -> show chosen image using a blob URL
+    const input = document.getElementById("photoInput");
+    const img = document.getElementById("subjectPhoto");
+    if (input && img) {
+      input.addEventListener("change", () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        img.src = URL.createObjectURL(file); // create a blob URL for the chosen File [web:84][web:86]
+      });
+    }
+
+    // 2) Then autoscroll using the true page height (after layout)
+    function autoScrollToBottom(durationMs) {
+      const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      const startY = window.scrollY || window.pageYOffset || 0;
+
+      const maxY = Math.max(
+        0,
+        (document.scrollingElement?.scrollHeight ?? document.documentElement.scrollHeight) - window.innerHeight
+      );
+
+      if (prefersReduced) {
+        window.scrollTo(0, maxY);
+        return;
+      }
+
+      const t0 = performance.now();
+      function easeInOut(t) { return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2; }
+
+      function frame(now) {
+        const p = Math.min((now - t0) / durationMs, 1);
+        const y = startY + (maxY - startY) * easeInOut(p);
+        window.scrollTo(0, y);
+        if (p < 1) window.requestAnimationFrame(frame);
+      }
+      window.requestAnimationFrame(frame);
+    }
+
+    window.addEventListener("load", () => {
+      requestAnimationFrame(() => autoScrollToBottom(AUTOSCROLL_SECONDS * 1000));
+    });
+  </script>
+</body>
+</html>
